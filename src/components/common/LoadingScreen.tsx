@@ -13,7 +13,7 @@ export function LoadingGate({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, []);
   const ready = hydrated && fonts;
-  useEffect(() => { if (ready) { const t = setTimeout(() => setGone(true), 250); return () => clearTimeout(t); } }, [ready]);
+  useEffect(() => { if (!ready) return undefined; const t = setTimeout(() => setGone(true), 250); return () => clearTimeout(t); }, [ready]);
   return <>
     {children}
     {!gone && <div role="status" aria-label="Carregando" style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, background: "#0b0a09", color: "#f5e9d4", fontFamily: "system-ui, sans-serif", transition: "opacity .25s", opacity: ready ? 0 : 1 }}>
