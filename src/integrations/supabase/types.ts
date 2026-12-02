@@ -27,6 +27,7 @@ export type Database = {
           source: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -67,6 +68,7 @@ export type Database = {
           theme_preference: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           calculators?: string[]
@@ -109,6 +111,7 @@ export type Database = {
           weekly_income: number | null
           yearly_income: number | null
         }
+        ComputedFields: never
         Insert: {
           configured?: boolean
           currency?: string
@@ -147,19 +150,20 @@ export type Database = {
       }
       user_calculator_data: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           game: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           game: string
           updated_at?: string
           user_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           game?: string
           updated_at?: string
           user_id?: string
@@ -172,7 +176,7 @@ export type Database = {
     }
     Functions: {
       public_ranking_land_rent_details: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           badge_percent: number
           badges: number
@@ -184,7 +188,7 @@ export type Database = {
         }[]
       }
       public_ranking_snapshot: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           currency: string
