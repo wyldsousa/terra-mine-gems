@@ -5,6 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { MonthlyReports, groupByMonth, monthLabel } from "@/components/coins/MonthlyReports";
 import { NumericInput, parseDecimal } from "@/components/common/NumericInput";
 import { COIN_LABELS } from "@/components/chat/MonthlyEarnings";
 import { CURRENCY_BY_GAME, coinBalances, monthlyEarnings, type CoinGame } from "@/lib/chatActions";
@@ -78,6 +82,27 @@ function Wallet({ userId }: { userId: string }) {
     await qc.invalidateQueries({ queryKey: ["coin-earnings"] });
   };
 
+  const [editing, setEditing] = useState<{ id: string; amount: string; source: string; kind: "entrada" | "saida" } | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const refresh = () => qc.invalidateQueries({ queryKey: ["coin-earnings"] });
+  const saveEdit = async () => {
+    if (!editing || busy) return;
+    const amount = parseDecimal(editing.amount);
+    if (!(amount > 0)) { toast.error("Informe uma quantidade maior que zero."); return; }
+    setBusy(true);
+    const { error } = await supabase.from("coin_earnings").update({ amount, kind: editing.kind, source: editing.source.trim().toLowerCase() || "manual" }).eq("id", editing.id).eq("user_id", userId);
+    setBusy(false);
+    if (error) { toast.error("Não foi possível salvar a edição."); return; }
+    setEditing(null); toast.success("Movimentação atualizada"); await refresh();
+  };
+  const confirmDelete = async () => {
+    if (!deleting || busy) return;
+    setBusy(true);
+    const { error } = await supabase.from("coin_earnings").delete().eq("id", deleting).eq("user_id", userId);
+    setBusy(false);
+    if (error) { toast.error("Não foi possível excluir."); return; }
+    setDeleting(null); toast.success("Movimentação excluída"); await refresh();
+  };
   const list = hist.data?.pages.flat() ?? [];
   return (
     <div className="space-y-4">
@@ -104,17 +129,49 @@ function Wallet({ userId }: { userId: string }) {
         </div>
         {msg && <p className="text-xs text-destructive">{msg}</p>}
       </section>
-      <section className="panel space-y-2 p-5">
-        <h2 className="font-semibold">Histórico</h2>
+      <MonthlyReports rows={rows} />
+      <section className="panel space-y-3 p-5">
+        <h2 className="font-semibold">Histórico de movimentações</h2>
         {!list.length && <p className="text-sm text-muted-foreground">Nenhuma movimentação ainda.</p>}
-        {list.map((r) => (
-          <div key={r.id} className="flex items-center justify-between border-b border-border py-1 text-sm last:border-0">
-            <div><p>{r.kind === "saida" ? "Saída" : "Entrada"} · {r.source}</p><p className="text-xs text-muted-foreground">{new Date(r.earned_at).toLocaleString("pt-BR")}</p></div>
-            <span className="num">{r.kind === "saida" ? "−" : "+"}{Number(r.amount)} {r.currency}</span>
+        {groupByMonth(list).map(([mk, items]) => (
+          <div key={mk} className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{monthLabel(mk)}</p>
+            <ul className="divide-y divide-border rounded-lg border border-border">
+              {items.map((r) => (
+                <li key={r.id} className="flex items-center gap-3 px-3 py-2 text-sm">
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${r.kind === "saida" ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary"}`}>{r.kind === "saida" ? "↓" : "↑"}</span>
+                  <div className="min-w-0 flex-1"><p className="truncate font-medium capitalize">{r.source}</p><p className="text-xs text-muted-foreground">{r.kind === "saida" ? "Saída" : "Entrada"} · {new Date(r.earned_at).toLocaleDateString("pt-BR")} {new Date(r.earned_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p></div>
+                  <span className={`num whitespace-nowrap font-semibold ${r.kind === "saida" ? "text-destructive" : "text-primary"}`}>{r.kind === "saida" ? "−" : "+"}{Number(r.amount).toLocaleString("pt-BR")} {r.currency}</span>
+                  <Button size="icon" variant="ghost" aria-label="Editar movimentação" onClick={() => setEditing({ id: r.id, amount: String(Number(r.amount)).replace(".", ","), source: r.source, kind: r.kind as "entrada" | "saida" })}><Pencil className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="ghost" aria-label="Excluir movimentação" onClick={() => setDeleting(r.id)}><Trash2 className="h-4 w-4" /></Button>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
         {hist.hasNextPage && <Button variant="outline" size="sm" className="w-full" disabled={hist.isFetchingNextPage} onClick={() => hist.fetchNextPage()}>Ver mais</Button>}
       </section>
+      <Dialog open={!!editing} onOpenChange={(o) => { if (!o) setEditing(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Editar movimentação</DialogTitle></DialogHeader>
+          {editing && <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant={editing.kind === "entrada" ? "default" : "outline"} onClick={() => setEditing({ ...editing, kind: "entrada" })}>Entrada</Button>
+              <Button variant={editing.kind === "saida" ? "default" : "outline"} onClick={() => setEditing({ ...editing, kind: "saida" })}>Saída</Button>
+            </div>
+            <NumericInput aria-label="Quantidade" value={editing.amount} onChange={(e) => setEditing({ ...editing, amount: e.target.value })} />
+            <Input aria-label="Origem" maxLength={60} value={editing.source} onChange={(e) => setEditing({ ...editing, source: e.target.value })} />
+            <Button className="w-full" disabled={busy} onClick={saveEdit}>Salvar alterações</Button>
+          </div>}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!deleting} onOpenChange={(o) => { if (!o) setDeleting(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Excluir movimentação?</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">Esta ação não pode ser desfeita.</p>
+          <div className="grid grid-cols-2 gap-2"><Button variant="outline" onClick={() => setDeleting(null)}>Cancelar</Button><Button variant="destructive" disabled={busy} onClick={confirmDelete}>Excluir</Button></div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

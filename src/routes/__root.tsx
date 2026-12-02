@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { CloudSync } from "@/components/common/CloudSync";
+import { LoadingGate } from "@/components/common/LoadingScreen";
 import { Toaster } from "@/components/ui/sonner";
 import { AppStateProvider } from "@/hooks/useAppState";
 import { ThemeProvider } from "@/hooks/useTheme";
@@ -141,10 +142,12 @@ function RootComponent() {
       <AppStateProvider>
         <ThemeProvider><GameModeProvider>
           <CloudSync />
+          <LoadingGate>
           <AppShell>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
           </AppShell>
+          </LoadingGate>
         </GameModeProvider></ThemeProvider>
         <Toaster position="top-center" richColors />
       </AppStateProvider>

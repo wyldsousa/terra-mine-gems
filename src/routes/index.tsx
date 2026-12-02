@@ -10,6 +10,8 @@ import {
   calculatePortfolioIncome,
 } from "@/calculations/terraMineCalculator";
 import { MINE_META } from "@/data/defaults";
+import { useTerraNet } from "@/hooks/useTerraNet";
+import { calculateNetWithdrawal } from "@/calculations/terraMineCalculator";
 import { useAppState } from "@/hooks/useAppState";
 import { formatDate, formatDuration, formatMoney, formatNumber, formatPercent } from "@/lib/format";
 import { HowWeCalculate } from "@/components/common/HowWeCalculate";
@@ -38,6 +40,7 @@ export const Route = createFileRoute("/")({
 function Dashboard() {
   const { t, tx, mines, params, state } = useAppState();
   const income = useMemo(() => calculatePortfolioIncome(mines, params), [mines, params]);
+  const [showNet] = useTerraNet();
 
   const topMine = useMemo(() => {
     if (mines.length === 0) return null;
@@ -59,8 +62,8 @@ function Dashboard() {
     <div className="space-y-6">
       <section className="panel-glow p-5">
         <p className="text-xs uppercase tracking-wide text-muted-foreground">{t.dashboard.estimatedIncome}</p>
-        <p className="ember-text num mt-1 text-4xl font-bold">{formatMoney(income.withBoost.perMonth)}</p>
-        <p className="text-sm text-muted-foreground">{t.dashboard.perMonth}</p>
+        <p className="ember-text num mt-1 text-4xl font-bold">{formatMoney(showNet ? calculateNetWithdrawal(income.withBoost.perMonth, params) : income.withBoost.perMonth)}</p>
+        <p className="text-sm text-muted-foreground">{t.dashboard.perMonth}{showNet ? " · líquido (−17%)" : ""}</p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Mini label={t.dashboard.perDay} value={formatMoney(income.withBoost.perDay)} />
           <Mini label={t.dashboard.perHour} value={formatMoney(income.withBoost.perHour)} />

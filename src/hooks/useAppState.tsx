@@ -42,7 +42,7 @@ function sanitize(raw: unknown): AppState {
       Array.isArray(data.goals) && data.goals.length > 0
         ? data.goals.filter((g) => Number.isFinite(g)).sort((a, b) => a - b)
         : DEFAULT_GOALS,
-    language: data.language === "en" ? "en" : "pt",
+    language: "pt",
     version: 1,
   };
 }

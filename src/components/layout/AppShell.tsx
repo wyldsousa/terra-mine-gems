@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 import { useAppState } from "@/hooks/useAppState";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
 import { LandRentIcon } from "@/components/land/LandRentIcon";
 
 const ICONS = { dashboard: Gauge, mines: Pickaxe, calculator: Calculator, stats: BarChart3, settings: Settings, profile: User, ranking: Trophy };
@@ -25,7 +24,7 @@ const label = (t: { nav: Record<string, string> }, k: string, pt: boolean, mode:
   k === "profile" ? (pt ? "Perfil" : "Profile") : k === "ranking" ? "Ranking" : k === "mines" && mode !== "terramine" ? (mode === "atlas" ? "Terrenos" : "Parcelas") : t.nav[k];
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t, state, setLanguage } = useAppState();
+  const { t, state } = useAppState();
   const { mode, setMode } = useGameMode();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
@@ -63,7 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <nav className="ml-auto hidden items-center gap-1 md:flex md:flex-wrap">
-            {NAV.map((item) => {
+            {NAV.filter((item) => item.key !== "profile").map((item) => {
               const Icon = ICONS[item.key];
               const active = pathname === item.to || (mode === "land-rents" && pathname === "/land-rents" && item.key === "dashboard");
               return (
@@ -83,13 +82,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <ChatAI />
-          <Button variant="outline" size="sm"
-            onClick={() => setLanguage(state.language === "pt" ? "en" : "pt")}
-            className="ml-auto rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold uppercase text-muted-foreground transition-colors hover:text-foreground md:ml-2"
-            aria-label="Language"
+          <Link to="/perfil" aria-label="Perfil" title="Perfil"
+            className={cn("ml-auto flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors md:ml-2", pathname === "/perfil" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
           >
-            {state.language === "pt" ? "PT" : "EN"}
-          </Button>
+            <User className="h-4 w-4" />
+          </Link>
         </div>
       </header>
 
@@ -97,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-background/95 backdrop-blur md:hidden">
         <div className="mx-auto flex max-w-lg items-stretch">
-          {NAV.map((item) => {
+          {NAV.filter((item) => item.key !== "profile").map((item) => {
             const Icon = ICONS[item.key];
             const active = pathname === item.to || (mode === "land-rents" && pathname === "/land-rents" && item.key === "dashboard");
             return (

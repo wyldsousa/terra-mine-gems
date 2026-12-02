@@ -62,6 +62,7 @@ export type Database = {
           display_name: string
           id: string
           public_avatar: boolean
+          public_coin_report: boolean
           public_income_games: string[]
           public_units_games: string[]
           ranking_opt_in: boolean
@@ -76,6 +77,7 @@ export type Database = {
           display_name?: string
           id: string
           public_avatar?: boolean
+          public_coin_report?: boolean
           public_income_games?: string[]
           public_units_games?: string[]
           ranking_opt_in?: boolean
@@ -89,6 +91,7 @@ export type Database = {
           display_name?: string
           id?: string
           public_avatar?: boolean
+          public_coin_report?: boolean
           public_income_games?: string[]
           public_units_games?: string[]
           ranking_opt_in?: boolean
@@ -175,6 +178,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      public_coin_monthly: {
+        Args: { p_user: string }
+        Returns: {
+          currency: string
+          entradas: number
+          month: string
+          saidas: number
+        }[]
+      }
       public_ranking_land_rent_details: {
         Args: Record<PropertyKey, never>
         Returns: {

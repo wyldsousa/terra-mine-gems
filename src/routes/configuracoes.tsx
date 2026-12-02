@@ -66,7 +66,7 @@ function NumberField({
 }
 
 function SettingsPage() {
-  const { t, state, params, setParams, resetParams, setLanguage, replaceState, eraseAll } = useAppState();
+  const { t, state, params, setParams, resetParams, replaceState, eraseAll } = useAppState();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const setBase = (type: MineType, value: number) =>
@@ -193,22 +193,6 @@ function SettingsPage() {
             value={params.daysPerYear}
             onChange={(v) => setParams({ daysPerYear: Math.max(1, v) })}
           />
-        </div>
-      </section>
-
-      <section className="panel p-4">
-        <SectionTitle>{t.settings.language}</SectionTitle>
-        <div className="flex gap-2">
-          {(["pt", "en"] as const).map((lang) => (
-            <Button
-              key={lang}
-              variant={state.language === lang ? "default" : "outline"}
-              size="sm"
-              onClick={() => setLanguage(lang)}
-            >
-              {lang === "pt" ? "Português" : "English"}
-            </Button>
-          ))}
         </div>
       </section>
 

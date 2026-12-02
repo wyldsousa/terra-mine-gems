@@ -12,6 +12,8 @@ import { DEFAULT_LAND_PARAMS, GAME_INFO, rarEmoji, rarColor, type LandGameId, ty
 import { useGameMode } from "@/hooks/useGameMode";
 import { StatCard } from "@/components/common/StatCard";
 import { formatMoney, formatNumber } from "@/lib/format";
+import { estimateUnitsForMonthly } from "@/calculations/landTargetSimulator";
+import { useEurUsd } from "@/hooks/useEurUsd";
 
 /** Currency format that preserves meaningful tiny per-second values. */
 export function fmtCur(v: number, cur: "USD" | "EUR") {
@@ -185,6 +187,7 @@ export function LandCalculator({ game }: { game: LandGameId }) {
   return (
     <div className="space-y-5">
       <Header game={game} title="Calculadora" />
+      <TargetSimulator game={game} />
       {game === "atlas" && <section className="panel space-y-3 p-4">
         <p className="font-semibold">Distribuição real dos terrenos</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -370,5 +373,32 @@ export function LandSettings({ game }: { game: LandGameId }) {
       <Button variant="outline" onClick={() => setConfirm(true)}>Restaurar valores padrão</Button>
       <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="Restaurar padrões?" description="Os parâmetros deste jogo voltam aos valores padrão. Seus dados não são apagados." confirmLabel="Restaurar" onConfirm={() => setP(structuredClone(DEFAULT_LAND_PARAMS[game]))} />
     </div>
+  );
+}
+
+/** Estimate how many lands reach a desired monthly income in US dollars, using the game's real formulas. */
+function TargetSimulator({ game }: { game: LandGameId }) {
+  const { s, inc } = useLand(game);
+  const fx = useEurUsd();
+  const [text, setText] = useState("");
+  const usd = parseDecimal(text);
+  const isEur = s.params.currency === "EUR";
+  const target = isEur ? (fx.rate ? usd / fx.rate : null) : usd;
+  const est = useMemo(() => (target && target > 0 ? estimateUnitsForMonthly(s, target) : null), [s, target]);
+  const word = game === "atlas" ? "terrenos" : "parcelas";
+  return (
+    <section className="panel space-y-3 p-4">
+      <p className="font-semibold">🎯 Quanto quero ganhar por mês (US$)</p>
+      <NumericInput aria-label="Meta mensal em dólares" placeholder="Ex.: 10" value={text} onChange={(e) => setText(e.target.value)} />
+      {isEur && !fx.rate && usd > 0 && <p className="text-xs text-muted-foreground">Aguardando cotação EUR→USD…</p>}
+      {est && (est.reachable ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <Card label={`Total de ${word}`} value={formatNumber(est.units)} />
+          <Card label="A adquirir" value={formatNumber(est.additional)} sub={`Você tem ${formatNumber(inc.units)}`} />
+          <Card label="Rendimento estimado" value={`${formatMoney(isEur && fx.rate ? est.monthly * fx.rate : est.monthly)}/mês`} />
+        </div>
+      ) : <p className="text-sm text-muted-foreground">Meta fora do alcance com as configurações atuais.</p>)}
+      <p className="text-xs text-muted-foreground">Estimativa com a mesma proporção de raridades, emblemas, boost diário e eventos configurados. Não é garantia de rendimento.</p>
+    </section>
   );
 }

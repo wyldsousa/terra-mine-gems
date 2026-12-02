@@ -57,6 +57,13 @@
       "when": 1793969209841,
       "tag": "0007_coin_movement_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796233845699,
+      "tag": "0008_coin_edit_and_public_reports",
+      "breakpoints": true
     }
   ]
 }
