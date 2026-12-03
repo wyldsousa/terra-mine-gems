@@ -61,7 +61,7 @@ export function CloudSync() {
     const json = JSON.stringify(payload);
     if (json === lastSent.current) return;
     const timer = setTimeout(async () => {
-      const rows = GAMES.map((g) => ({ user_id: user.id, game: g, data: payload[g] as unknown as Json, updated_at: new Date().toISOString() }));
+      const rows = GAMES.map((g) => ({ user_id: user.id, game: g, data: payload[g] as unknown as NonNullable<Json>, updated_at: new Date().toISOString() }));
       const { error } = await supabase.from("user_calculator_data").upsert(rows, { onConflict: "user_id,game" });
       if (error) return; // retried on next change; local copy preserved
       const firstPush = lastSent.current === "";

@@ -2,12 +2,15 @@ import { Trophy, UserRound, Clock, ChevronDown } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { GAME_INFO } from "@/data/landGames";
 import { useEurUsd } from "@/hooks/useEurUsd";
+import { useUsdBrl, fmtBrl } from "@/hooks/useUsdBrl";
+import { PublicCoinReports } from "@/components/ranking/PublicCoinReports";
 import { fmtCur } from "@/components/land/LandPages";
 import { publicTotal, RANK_GAMES, type PublicRow, type PublicPeriod } from "@/lib/publicRanking";
 import { LandRentIcon } from '@/components/land/LandRentIcon';
 
 export function PublicProfile({ rows, userId, position, onClose }: { rows: PublicRow[]; userId: string | null; position: number | null; onClose: () => void }) {
   const fx = useEurUsd();
+  const brl = useUsdBrl();
   const personal = rows.filter(r => r.user_id === userId);
   const profile = personal[0];
   const periods: [string, PublicPeriod][] = [["Diário", "daily_income"], ["Semanal", "weekly_income"], ["Mensal", "monthly_income"], ["Anual", "yearly_income"]];
@@ -41,8 +44,9 @@ export function PublicProfile({ rows, userId, position, onClose }: { rows: Publi
             </details>;
           })}
         </div>
-        <div className="border-t border-border pt-3"><p className="text-xs text-muted-foreground">Total mensal estimado · USD · inclui simulações</p><p className="num mt-1 text-xl font-semibold text-primary">{monthly.value === null ? 'Não disponibilizado' : fmtCur(monthly.value, 'USD')}</p>{monthly.available < 4 && <p className="mt-1 text-xs text-muted-foreground">Total parcial{monthly.conversionMissing ? ' · cotação indisponível' : ''}.</p>}</div>
+        <div className="border-t border-border pt-3"><p className="text-xs text-muted-foreground">Total mensal estimado · USD · inclui simulações</p><p className="num mt-1 text-xl font-semibold text-primary">{monthly.value === null ? 'Não disponibilizado' : fmtCur(monthly.value, 'USD')}</p>{monthly.value !== null && brl.rate && <p className="num text-sm text-muted-foreground">≈ {fmtBrl(monthly.value * brl.rate)}/mês</p>}{monthly.available < 4 && <p className="mt-1 text-xs text-muted-foreground">Total parcial{monthly.conversionMissing ? ' · cotação indisponível' : ''}.</p>}</div>
         <details className="text-xs"><summary className="cursor-pointer text-muted-foreground">Resumo geral por período</summary><div className="mt-3 grid grid-cols-2 gap-3">{periods.map(([label,key]) => {const total = publicTotal(rows,userId ?? '',key,fx.rate);return <div key={key}><p className="text-muted-foreground">{label}</p><p className="num mt-1">{total.value === null ? 'Não disponibilizado' : fmtCur(total.value,'USD')}</p></div>;})}</div></details>
+        {userId && <PublicCoinReports userId={userId} />}
         <p className="flex items-center gap-1 text-[11px] text-muted-foreground"><Clock className="h-3 w-3"/>{updated ? new Date(updated).toLocaleString('pt-BR') : 'Não disponibilizado'}</p>
       </>}
     </DialogContent>

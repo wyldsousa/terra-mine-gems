@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useGameMode } from "@/hooks/useGameMode";
 import { useEurUsd } from "@/hooks/useEurUsd";
+import { useUsdBrl, fmtBrl } from "@/hooks/useUsdBrl";
+import { useTerraNet } from "@/hooks/useTerraNet";
 import { fmtCur } from "@/components/land/LandPages";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -56,6 +58,9 @@ function ProfilePage() {
   const [unitsGames, setUnitsGames] = useState<string[]>([]);
   const [publicAvatar, setPublicAvatar] = useState(true);
   const [profileReady, setProfileReady] = useState(false);
+  const [publicCoins, setPublicCoins] = useState(false);
+  const [terraNet, setTerraNet] = useTerraNet();
+  const brl = useUsdBrl();
   const [privacyOpen, setPrivacyOpen] = useState(false);
 
   const { land, landRent, setLandRent, mode, setMode } = useGameMode();
@@ -77,7 +82,7 @@ function ProfilePage() {
       if (data) {
         setName(data.display_name); setAvatar(data.avatar_url); setOptIn(data.ranking_opt_in); setCalcs(data.calculators);
         if (!localStorage.getItem(`land-rent-brazil-group4-v1:owner:${user.id}`)) { try { const saved = await loadLandRentSummary(user.id); if (active && saved) setLandRent(saved); } catch { toast.error("Não foi possível recuperar Land Rent. Seus outros dados foram preservados."); } }
-        setIncomeGames(data.public_income_games); setUnitsGames(data.public_units_games); setPublicAvatar(data.public_avatar);
+        setIncomeGames(data.public_income_games); setUnitsGames(data.public_units_games); setPublicAvatar(data.public_avatar); setPublicCoins(Boolean(data.public_coin_report));
       } else {
         const display = (user.user_metadata?.["full_name"] as string | undefined)?.slice(0, 40) || "Jogador";
         const { error: insertError } = await supabase.from("profiles").insert({ id: user.id, display_name: display, public_income_games: [], public_units_games: [] });
@@ -100,7 +105,7 @@ function ProfilePage() {
     if (!user || !inc || !profileReady || saving) return;
     setSaving(true);
     try {
-      const { error } = await supabase.from("profiles").update({ display_name: name.trim().slice(0, 40) || "Jogador", avatar_url: avatar, ranking_opt_in: optIn, calculators: calcs, public_income_games: incomeGames, public_units_games: unitsGames, public_avatar: publicAvatar }).eq("id", user.id);
+      const { error } = await supabase.from("profiles").update({ display_name: name.trim().slice(0, 40) || "Jogador", avatar_url: avatar, ranking_opt_in: optIn, calculators: calcs, public_income_games: incomeGames, public_units_games: unitsGames, public_avatar: publicAvatar, public_coin_report: publicCoins }).eq("id", user.id);
       if (error) throw error;
       if (optIn) {
         const games = CALCS.filter((c) => inc[c.id].units > 0 || localStorage.getItem(`ranking-owned-${user.id}-${c.id}`) === "yes").map((c) => c.id);
@@ -173,6 +178,7 @@ function ProfilePage() {
               <label className="flex flex-col items-center gap-1 text-xs text-muted-foreground">Quantidade<Switch aria-label={`Compartilhar quantidade ${c.id}`} checked={unitsGames.includes(c.id)} onCheckedChange={(value) => setUnitsGames((prev) => value ? [...new Set([...prev, c.id])] : prev.filter((id) => id !== c.id))} /></label>
               <label className="flex flex-col items-center gap-1 text-xs text-muted-foreground">Rendimentos<Switch aria-label={`Compartilhar rendimentos ${c.id}`} checked={incomeGames.includes(c.id)} onCheckedChange={(value) => setIncomeGames((prev) => value ? [...new Set([...prev, c.id])] : prev.filter((id) => id !== c.id))} /></label>
             </div>)}
+            <div className="flex items-center justify-between gap-3"><Label htmlFor="public-coins">Mostrar meus relatórios de moedas no ranking</Label><Switch id="public-coins" checked={publicCoins} onCheckedChange={setPublicCoins} /></div>
             <p className="text-xs text-muted-foreground">E-mail, saldo, minas individuais e detalhes da carteira nunca são divulgados. Valores ocultos aparecem como “Não disponibilizado”.</p>
           </div>
           <div>
@@ -200,6 +206,7 @@ function ProfilePage() {
       {inc && (
         <section className="panel space-y-3 p-5">
           <h2 className="font-semibold">💰 Minha renda estimada</h2>
+          <div className="flex items-center justify-between gap-3 text-sm"><Label htmlFor="terra-net">Descontar 17% do TerraMine no saldo mensal</Label><Switch id="terra-net" checked={terraNet} onCheckedChange={setTerraNet} /></div>
           {CALCS.map((c) => (
             <div key={c.id} className="flex justify-between text-sm">
               <span>{c.label}</span>
@@ -214,6 +221,7 @@ function ProfilePage() {
           <div className="flex justify-between border-t border-border pt-2 font-semibold">
             <span>Total estimado · inclui simulações</span><span className="num">{total === null ? "Não configurada" : `${formatMoney(total)}/mês`}</span>
           </div>
+          {total !== null && <p className="text-right text-sm text-muted-foreground" data-testid="brl">{brl.rate ? `≈ ${fmtBrl(total * brl.rate)}/mês · 1 US$ = R$ ${brl.rate.toFixed(4)}` : "Buscando cotação USD→BRL…"}</p>}
           <h2 className="pt-3 font-semibold">📊 Meu painel</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {([["Diária", "daily"], ["Semanal", "weekly"], ["Mensal", "monthly"], ["Anual", "yearly"]] as const).map(([l, key]) => (
