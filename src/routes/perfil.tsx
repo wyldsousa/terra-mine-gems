@@ -67,7 +67,11 @@ function ProfilePage() {
   const navigate = useNavigate();
   const fx = useEurUsd();
   const eurUsd = fx.rate;
-  useEffect(() => setInc(localIncomes(mines, params, land, landRent)), [mines, params, land, landRent]);
+  useEffect(() => {
+    const base = localIncomes(mines, params, land, landRent);
+    if (terraNet) { const t = base.terramine; const n = (v: number | null) => (v === null ? null : v * 0.83); base.terramine = { ...t, daily: n(t.daily), weekly: n(t.weekly), monthly: n(t.monthly), yearly: n(t.yearly) } as typeof t; }
+    setInc(base);
+  }, [mines, params, land, landRent, terraNet]);
   const usd = (id: RankGame, v: number | null) => (v === null ? null : id === "fortune" ? (eurUsd ? v * eurUsd : null) : v);
   const show = (id: RankGame, v: number) => fmtCur(v, id === "fortune" ? "EUR" : "USD");
 
@@ -206,7 +210,7 @@ function ProfilePage() {
       {inc && (
         <section className="panel space-y-3 p-5">
           <h2 className="font-semibold">💰 Minha renda estimada</h2>
-          <div className="flex items-center justify-between gap-3 text-sm"><Label htmlFor="terra-net">Descontar 17% do TerraMine no saldo mensal</Label><Switch id="terra-net" checked={terraNet} onCheckedChange={setTerraNet} /></div>
+          <div className="flex items-center justify-between gap-3 text-sm"><Label htmlFor="terra-net">Descontar 17% do TerraMine no perfil</Label><Switch id="terra-net" checked={terraNet} onCheckedChange={setTerraNet} /></div>
           {CALCS.map((c) => (
             <div key={c.id} className="flex justify-between text-sm">
               <span>{c.label}</span>
