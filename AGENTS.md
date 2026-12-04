@@ -20,3 +20,4 @@
 - Ranking public reads prefer a complete runtime URL/public-key pair and fall back to a complete bundled public pair for external hosts; never mix pairs or use privileged keys, so Vercel can use the same consent RPC without runtime-only configuration.
 - Global appearance is controlled by one root ThemeProvider using semantic tokens, guest/owner local keys and an owner-only profile preference; it never writes calculator state or public ranking summaries.
 - Ranking expansion slices the existing consent snapshot in stable batches without changing its RPC/manual loading policy; each public game detail is independently expandable.
+- Deployments without LOVABLE_API_KEY (Vercel) relay chat AI to the Lovable-hosted /api/public/chat-relay with the user's bearer token, which the relay re-verifies; the managed key cannot be copied to external hosts.
