@@ -25,6 +25,7 @@ export interface Params {
   levelStep: number;
   /** Boost multiplier applied during boosted hours. */
   boostMultiplier: number;
+  boostTiers: { level: number; maxLands: number | null; multiplier: number }[];
   /** Boosted hours per day (0-24). */
   boostHoursPerDay: number;
   /** TerraMine withdrawal fee, as a fraction (0.17 = 17%). */

@@ -46,10 +46,10 @@ describe("mine income", () => {
 
 describe("boost", () => {
   it("only multiplies boosted hours", () => {
-    expect(applyBoostToHourly(1, params, 2)).toBe(2 * 20 + 22);
+    expect(applyBoostToHourly(1, params, 2)).toBe(2 * 5 + 22);
   });
   it("24h boost multiplies the whole day", () => {
-    expect(applyBoostToHourly(1, params, 24)).toBe(24 * 20);
+    expect(applyBoostToHourly(1, params, 24)).toBe(24 * 5);
   });
   it("no boost hours keeps the base day", () => {
     expect(applyBoostToHourly(1, params, 0)).toBe(24);

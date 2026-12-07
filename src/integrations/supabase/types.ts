@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: NonNullable<Json>
+          message_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          message: NonNullable<Json>
+          message_key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: NonNullable<Json>
+          message_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       coin_earnings: {
         Row: {
           amount: number
@@ -52,10 +85,20 @@ export type Database = {
           source?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "coin_earnings_profile_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
+          assistant_avatar: string | null
+          assistant_name: string
           avatar_url: string | null
           calculators: string[]
           created_at: string
@@ -71,6 +114,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          assistant_avatar?: string | null
+          assistant_name?: string
           avatar_url?: string | null
           calculators?: string[]
           created_at?: string
@@ -85,6 +130,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          assistant_avatar?: string | null
+          assistant_name?: string
           avatar_url?: string | null
           calculators?: string[]
           created_at?: string
@@ -171,7 +218,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "calculator_data_profile_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

@@ -1,5 +1,16 @@
 import type { Mine, MineType, Params } from "@/types";
 import { MINE_TYPES } from "@/types";
+import { DEFAULT_PARAMS } from "@/data/defaults";
+
+export function terraBoost(lands: number, params: Params = DEFAULT_PARAMS) {
+  const tiers = params.boostTiers ?? DEFAULT_PARAMS.boostTiers;
+  return tiers.find((tier) => tier.maxLands === null || Math.max(0, lands) <= tier.maxLands)
+    ?? { level: 8, maxLands: null, multiplier: 20 };
+}
+
+export function withTerraBoost(params: Params, lands: number): Params {
+  return { ...params, boostMultiplier: terraBoost(lands, params).multiplier };
+}
 
 /**
  * TerraMine calculation engine.
@@ -109,6 +120,7 @@ export function calculatePortfolioIncome(
   params: Params,
   boostHours = params.boostHoursPerDay,
 ): PortfolioIncome {
+  params = withTerraBoost(params, mines.length);
   const byType = {} as PortfolioIncome["byType"];
   for (const t of MINE_TYPES) byType[t] = { count: 0, dailyBase: 0, dailyBoosted: 0, avgLevel: 0 };
 
@@ -343,13 +355,15 @@ export function calculateExpansionImpact(
   boostHours = params.boostHoursPerDay,
 ): ExpansionImpact {
   const current = calculatePortfolioIncome(mines, params, boostHours).boostedDaily;
-  let addedDaily = 0;
+  const addedCount = additions.reduce((sum, add) => sum + Math.max(0, Math.floor(add.quantity || 0)), 0);
+  const expandedParams = withTerraBoost(params, mines.length + addedCount);
+  let newDaily = mines.reduce((sum, mine) => sum + calculateMineIncomeWithBoost(mine, expandedParams, boostHours), 0);
   for (const add of additions) {
     const qty = Math.max(0, Math.floor(add.quantity || 0));
     if (qty === 0) continue;
-    addedDaily += qty * calculateMineIncomeWithBoost({ type: add.type, level: add.level }, params, boostHours);
+    newDaily += qty * calculateMineIncomeWithBoost({ type: add.type, level: add.level }, expandedParams, boostHours);
   }
-  const newDaily = current + addedDaily;
+  const addedDaily = newDaily - current;
   return {
     currentDaily: current,
     addedDaily,

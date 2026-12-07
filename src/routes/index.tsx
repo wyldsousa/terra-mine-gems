@@ -8,6 +8,7 @@ import {
   calculateGoalTime,
   calculateMineIncomeWithBoost,
   calculatePortfolioIncome,
+  terraBoost,
 } from "@/calculations/terraMineCalculator";
 import { MINE_META } from "@/data/defaults";
 import { useAppState } from "@/hooks/useAppState";
@@ -43,7 +44,7 @@ function Dashboard() {
     if (mines.length === 0) return null;
     return [...mines].sort(
       (a, b) => calculateMineIncomeWithBoost(b, params) - calculateMineIncomeWithBoost(a, params),
-    )[0]!;
+    )[0] ?? null;
   }, [mines, params]);
 
   const nextGoal = useMemo(
@@ -116,7 +117,7 @@ function Dashboard() {
         <p className="mt-3 text-sm text-muted-foreground">
           {tx(t.dashboard.boostIncrease, { value: formatPercent(income.boostGainPercent) })}{" "}
           <span className="text-foreground">
-            {params.boostHoursPerDay}h × {params.boostMultiplier}×
+            Nível {terraBoost(mines.length, params).level} · {params.boostHoursPerDay}h × {params.boostMultiplier}×
           </span>
         </p>
       </section>

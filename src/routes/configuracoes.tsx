@@ -144,11 +144,7 @@ function SettingsPage() {
       <section className="panel p-4">
         <SectionTitle>{t.settings.boost}</SectionTitle>
         <div className="grid gap-3 sm:grid-cols-3">
-          <NumberField
-            label={t.boost.multiplier}
-            value={params.boostMultiplier}
-            onChange={(v) => setParams({ boostMultiplier: v })}
-          />
+          <div className="space-y-1.5"><Label className="text-xs text-muted-foreground">Boost automático</Label><p className="num font-semibold">{formatNumber(params.boostMultiplier, 1)}×</p></div>
           <NumberField
             label={t.boost.hoursPerDay}
             value={params.boostHoursPerDay}
@@ -161,6 +157,7 @@ function SettingsPage() {
             hint={`${t.settings.referenceValue}: 1%`}
           />
         </div>
+        <details className="mt-3 text-sm"><summary>Progressão do Boost</summary><div className="mt-2 space-y-1">{params.boostTiers.map((tier, i) => <p key={tier.level}>Nível {tier.level} · {i === 0 ? 1 : (params.boostTiers[i - 1]?.maxLands ?? 0) + 1}{tier.maxLands === null ? "+" : `–${tier.maxLands}`} terras · {formatNumber(tier.multiplier, 1)}×</p>)}</div></details>
       </section>
 
       <section className="panel p-4">

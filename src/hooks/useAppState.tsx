@@ -10,6 +10,7 @@ import {
 import { DEFAULT_PARAMS, DEFAULT_STATE, DEFAULT_GOALS } from "@/data/defaults";
 import { getDict, interpolate, type Dict } from "@/i18n/translations";
 import type { AppState, Mine, MineType, Params } from "@/types";
+import { withTerraBoost } from "@/calculations/terraMineCalculator";
 
 const STORAGE_KEY = "terramine-calculator-v1";
 
@@ -18,6 +19,7 @@ function sanitize(raw: unknown): AppState {
   const params: Params = {
     ...DEFAULT_PARAMS,
     ...(data.params ?? {}),
+    boostTiers: DEFAULT_PARAMS.boostTiers,
     additionalTax: 0,
     baseMonthly: { ...DEFAULT_PARAMS.baseMonthly, ...(data.params?.baseMonthly ?? {}) },
     typeMultiplier: { ...DEFAULT_PARAMS.typeMultiplier, ...(data.params?.typeMultiplier ?? {}) },
@@ -111,10 +113,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppContextValue>(() => {
     const t = getDict(state.language);
+    const params = withTerraBoost(state.params, state.mines.length);
     return {
-      state,
+      state: { ...state, params },
       hydrated,
-      params: state.params,
+      params,
       mines: state.mines,
       t,
       tx: (template, vars) => interpolate(template, vars),

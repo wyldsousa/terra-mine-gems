@@ -26,6 +26,7 @@ import {
   calculateTimeToEarn,
   calculateUpgradeImpact,
   calculateWithdrawal,
+  terraBoost,
 } from "@/calculations/terraMineCalculator";
 import { MINE_META } from "@/data/defaults";
 import { useAppState } from "@/hooks/useAppState";
@@ -65,6 +66,7 @@ function CalculatorPage() {
       {/* BOOST */}
       <section className="panel p-5">
         <SectionTitle>{t.boost.title}</SectionTitle>
+        <p className="mb-3 font-semibold text-primary">Nível {terraBoost(mines.length, params).level} · Boost {formatNumber(params.boostMultiplier, 1)}× · {mines.length} terras</p>
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">{t.boost.hoursPerDay}</span>
           <span className="num font-semibold">{formatNumber(boostHours, 1)}h</span>
