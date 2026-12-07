@@ -22,6 +22,7 @@ import { Route as MoedasRouteImport } from './routes/moedas'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as RankingRouteImport } from './routes/ranking'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ApiPublicAccountDeleteRouteImport } from './routes/api/public/account-delete'
 import { Route as ApiPublicChatRelayRouteImport } from './routes/api/public/chat-relay'
 
 const IndexRoute = IndexRouteImport.update({
@@ -89,6 +90,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountDeleteRoute = ApiPublicAccountDeleteRouteImport.update({
+  id: '/api/public/account-delete',
+  path: '/api/public/account-delete',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicChatRelayRoute = ApiPublicChatRelayRouteImport.update({
   id: '/api/public/chat-relay',
   path: '/api/public/chat-relay',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/perfil': typeof PerfilRoute
   '/ranking': typeof RankingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/api/public/account-delete': typeof ApiPublicAccountDeleteRoute
   '/api/public/chat-relay': typeof ApiPublicChatRelayRoute
 }
 export interface FileRoutesByTo {
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/perfil': typeof PerfilRoute
   '/ranking': typeof RankingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/api/public/account-delete': typeof ApiPublicAccountDeleteRoute
   '/api/public/chat-relay': typeof ApiPublicChatRelayRoute
 }
 export interface FileRoutesById {
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/perfil': typeof PerfilRoute
   '/ranking': typeof RankingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/api/public/account-delete': typeof ApiPublicAccountDeleteRoute
   '/api/public/chat-relay': typeof ApiPublicChatRelayRoute
 }
 export interface FileRouteTypes {
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/ranking'
     | '/reset-password'
+    | '/api/public/account-delete'
     | '/api/public/chat-relay'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/ranking'
     | '/reset-password'
+    | '/api/public/account-delete'
     | '/api/public/chat-relay'
   id:
     | '__root__'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/ranking'
     | '/reset-password'
+    | '/api/public/account-delete'
     | '/api/public/chat-relay'
   fileRoutesById: FileRoutesById
 }
@@ -209,6 +221,7 @@ export interface RootRouteChildren {
   PerfilRoute: typeof PerfilRoute
   RankingRoute: typeof RankingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicAccountDeleteRoute: typeof ApiPublicAccountDeleteRoute
   ApiPublicChatRelayRoute: typeof ApiPublicChatRelayRoute
 }
 
@@ -305,6 +318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account-delete': {
+      id: '/api/public/account-delete'
+      path: '/api/public/account-delete'
+      fullPath: '/api/public/account-delete'
+      preLoaderRoute: typeof ApiPublicAccountDeleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/chat-relay': {
       id: '/api/public/chat-relay'
       path: '/api/public/chat-relay'
@@ -329,6 +349,7 @@ const rootRouteChildren: RootRouteChildren = {
   PerfilRoute: PerfilRoute,
   RankingRoute: RankingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicAccountDeleteRoute: ApiPublicAccountDeleteRoute,
   ApiPublicChatRelayRoute: ApiPublicChatRelayRoute,
 }
 export const routeTree = rootRouteImport

@@ -233,6 +233,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      commit_chat_calculator: {
+        Args: {
+          p_action_index: number
+          p_data: Json
+          p_game: string
+          p_message_key: string
+        }
+        Returns: Json
+      }
       public_coin_monthly: {
         Args: { p_user: string }
         Returns: {

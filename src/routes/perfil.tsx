@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Settings } from "lucide-react";
+import { DeleteAccount } from "@/components/profile/DeleteAccount";
 import { MonthlyEarnings } from "@/components/chat/MonthlyEarnings";
 import { useAppState } from "@/hooks/useAppState";
 import { useAuth } from "@/hooks/useAuth";
@@ -201,6 +202,7 @@ function ProfilePage() {
           <div className="flex flex-wrap gap-2">
             <Button disabled={saving || !profileReady} onClick={save}>{saving ? "Salvando..." : "Salvar perfil e privacidade"}</Button>
           </div>
+          <DeleteAccount userId={user.id} />
           </div>
           </DialogContent>
         </Dialog>
