@@ -280,6 +280,7 @@ export type Database = {
           yearly_income: number
         }[]
       }
+      terramine_income_summary: { Args: { p_data: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

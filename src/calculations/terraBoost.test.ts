@@ -24,4 +24,15 @@ describe("TerraMine new land boost", () => {
     expect(result.currentMonthly).toBeCloseTo(50 * 0.005702 * 5, 12);
     expect(result.newMonthly).toBeCloseTo(51 * 0.005702 * 7.5, 12);
   });
+  it("ignores obsolete saved tiers and preserves individual hours and calendar settings", () => {
+    const params = { ...DEFAULT_PARAMS, daysPerMonth: 31, daysPerYear: 366, boostHoursPerDay: 12, boostTiers: [{ level: 1, maxLands: null, multiplier: 99 }] };
+    const mines = Array.from({ length: 151 }, () => ({ type: "gold" as const, level: 11 }));
+    const r = calculatePortfolioIncome(mines, params).withBoost;
+    const daily = 151 * 0.005702 * 1.1 / 31 * 5.5;
+    expect(terraBoost(151, params).multiplier).toBe(10);
+    expect(r.perDay).toBeCloseTo(daily, 12);
+    expect(r.perWeek).toBeCloseTo(daily * 7, 12);
+    expect(r.perMonth).toBeCloseTo(daily * 31, 12);
+    expect(r.perYear).toBeCloseTo(daily * 366, 12);
+  });
 });

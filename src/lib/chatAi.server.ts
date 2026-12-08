@@ -9,14 +9,15 @@ export type ChatReply =
 export const CHAT_RELAY_URL = "https://terra-mine-gems.lovable.app/api/public/chat-relay";
 
 export async function interpretWithGateway(system: string, messages: ChatMessage[]): Promise<ChatReply> {
-  const { generateChatCompletion, GatewayError, PaymentRequiredError, RateLimitError } = await import("@lovable.dev/ai-gateway");
+  const { streamChatCompletion, GatewayError, PaymentRequiredError, RateLimitError } = await import("@lovable.dev/ai-gateway");
   try {
-    const res = await generateChatCompletion({
+    const stream = await streamChatCompletion({
       model: "openai/gpt-6-astra",
       response_format: { type: "json_object" },
       messages: [{ role: "system", content: system }, ...messages],
     });
-    const text = res.choices?.[0]?.message?.content;
+    let text = "";
+    for await (const event of stream) text += event.choices?.[0]?.delta?.content ?? "";
     let json: unknown = {};
     try { json = JSON.parse(typeof text === "string" ? text.replace(/^```(json)?|```$/g, "").trim() : "{}"); } catch { json = { reply: typeof text === "string" ? text : "", actions: [] }; }
     const parsed = chatResultSchema.safeParse(json);
@@ -40,7 +41,6 @@ export async function interpretViaRelay(token: string, messages: ChatMessage[]):
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
       body: JSON.stringify({ messages }),
-      signal: AbortSignal.timeout(45000),
     });
     if (r.status === 401) return { ok: false, error: "Sessão expirada. Entre novamente na sua conta." };
     const body = (await r.json().catch(() => null)) as ChatReply | null;

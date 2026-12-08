@@ -1,5 +1,6 @@
 # Roadmap
-- [ ] Current request: automatic TerraMine eight-tier boost; single account-persisted chat with editable assistant identity; authenticated permanent account deletion and associated-data cleanup; regression and signed-in mobile/desktop verification.
+- [ ] Finish pending TerraMine boost, account-persisted personalized chat and CONFIRMAR account deletion; verify regressions and signed-in mobile/desktop flows.
+- [ ] Recalculate all existing TerraMine ranking summaries in the database from saved individual settings; enforce new tiers for future saves and verify every summary without changing mines, personal data or other games.
 - [ ] Refresh only public-profile coin reports: current-month AB/FC/TB cards, preserved history, calendar rollover, unit tests and mobile/desktop verification.
 - [x] Align TerraMine mine-addition and management buttons on mobile; disable accidental interface text selection while preserving input editing; verified at 390px and 124 regression tests passed.
 - [ ] Current profile/chat corrections: move all public/ranking settings to gear; diagnose real AI calls; connect private data queries and reliable confirmed mutations; verify authenticated flows and regressions.

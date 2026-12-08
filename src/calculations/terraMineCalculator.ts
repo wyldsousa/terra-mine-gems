@@ -3,13 +3,13 @@ import { MINE_TYPES } from "@/types";
 import { DEFAULT_PARAMS } from "@/data/defaults";
 
 export function terraBoost(lands: number, params: Params = DEFAULT_PARAMS) {
-  const tiers = params.boostTiers ?? DEFAULT_PARAMS.boostTiers;
+  const tiers = DEFAULT_PARAMS.boostTiers;
   return tiers.find((tier) => tier.maxLands === null || Math.max(0, lands) <= tier.maxLands)
     ?? { level: 8, maxLands: null, multiplier: 20 };
 }
 
 export function withTerraBoost(params: Params, lands: number): Params {
-  return { ...params, boostMultiplier: terraBoost(lands, params).multiplier };
+  return { ...params, boostTiers: DEFAULT_PARAMS.boostTiers, boostMultiplier: terraBoost(lands, params).multiplier };
 }
 
 /**

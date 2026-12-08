@@ -78,6 +78,13 @@
       "when": 1796613478034,
       "tag": "0010_chat_confirmed_calculator_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796700342377,
+      "tag": "0011_terramine_authoritative_boost_summaries",
+      "breakpoints": true
     }
   ]
 }
