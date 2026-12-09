@@ -1,3 +1,4 @@
+import { AdSlot, AD_SLOTS } from "@/components/ads/AdSlot";
 import { ChatAI } from "@/components/chat/ChatAI";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { BarChart3, Calculator, Gauge, Pickaxe, Settings, Trophy, User, MessageCircle } from "lucide-react";
@@ -90,7 +91,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
+      <AdSlot slot={AD_SLOTS.top} className="pt-3" />
       <main className="mx-auto w-full max-w-6xl px-4 py-5">{children}</main>
+      <AdSlot slot={AD_SLOTS.bottom} className="pb-24 md:pb-6" />
 
       <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-background/95 backdrop-blur md:hidden">
         <div className="mx-auto flex max-w-lg items-stretch">
