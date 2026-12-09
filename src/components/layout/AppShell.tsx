@@ -93,7 +93,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <AdSlot slot={AD_SLOTS.top} className="pt-3" />
       <main className="mx-auto w-full max-w-6xl px-4 py-5">{children}</main>
-      <AdSlot slot={AD_SLOTS.bottom} className="pb-24 md:pb-6" />
+      <AdSlot slot={AD_SLOTS.bottom} className="pb-4" />
+      <footer className="mx-auto w-full max-w-6xl border-t border-border px-4 pb-24 pt-5 text-xs leading-relaxed text-muted-foreground md:pb-8">
+        <p><strong className="text-foreground">TerraMine Calculator</strong> é uma calculadora gratuita de rendimentos para TerraMine, Atlas Earth, Fortune World e Land Rent. Cadastre suas minas, terrenos ou parcelas e veja projeções diárias, semanais, mensais e anuais com boosts, emblemas, eventos e taxas de saque. Os valores são estimativas; projeto independente, sem vínculo com os jogos.</p>
+        <nav className="mt-3 flex flex-wrap gap-x-4 gap-y-1" aria-label="Informações">
+          <Link to="/guia" className="hover:text-foreground">Guia e FAQ</Link>
+          <Link to="/sobre" className="hover:text-foreground">Sobre</Link>
+          <Link to="/privacidade" className="hover:text-foreground">Privacidade</Link>
+        </nav>
+      </footer>
 
       <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-background/95 backdrop-blur md:hidden">
         <div className="mx-auto flex max-w-lg items-stretch">

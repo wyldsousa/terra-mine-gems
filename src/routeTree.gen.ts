@@ -16,12 +16,15 @@ import { Route as CalculadoraRouteImport } from './routes/calculadora'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as EstatisticasRouteImport } from './routes/estatisticas'
 import { Route as FortuneRouteImport } from './routes/fortune'
+import { Route as GuiaRouteImport } from './routes/guia'
 import { Route as LandRentsRouteImport } from './routes/land-rents'
 import { Route as MinasRouteImport } from './routes/minas'
 import { Route as MoedasRouteImport } from './routes/moedas'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RankingRouteImport } from './routes/ranking'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as ApiPublicAccountDeleteRouteImport } from './routes/api/public/account-delete'
 import { Route as ApiPublicChatRelayRouteImport } from './routes/api/public/chat-relay'
 
@@ -60,6 +63,11 @@ const FortuneRoute = FortuneRouteImport.update({
   path: '/fortune',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuiaRoute = GuiaRouteImport.update({
+  id: '/guia',
+  path: '/guia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LandRentsRoute = LandRentsRouteImport.update({
   id: '/land-rents',
   path: '/land-rents',
@@ -80,6 +88,11 @@ const PerfilRoute = PerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RankingRoute = RankingRouteImport.update({
   id: '/ranking',
   path: '/ranking',
@@ -88,6 +101,11 @@ const RankingRoute = RankingRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAccountDeleteRoute = ApiPublicAccountDeleteRouteImport.update({
@@ -109,12 +127,15 @@ export interface FileRoutesByFullPath {
   '/configuracoes': typeof ConfiguracoesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/fortune': typeof FortuneRoute
+  '/guia': typeof GuiaRoute
   '/land-rents': typeof LandRentsRoute
   '/minas': typeof MinasRoute
   '/moedas': typeof MoedasRoute
   '/perfil': typeof PerfilRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/ranking': typeof RankingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sobre': typeof SobreRoute
   '/api/public/account-delete': typeof ApiPublicAccountDeleteRoute
   '/api/public/chat-relay': typeof ApiPublicChatRelayRoute
 }
@@ -126,12 +147,15 @@ export interface FileRoutesByTo {
   '/configuracoes': typeof ConfiguracoesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/fortune': typeof FortuneRoute
+  '/guia': typeof GuiaRoute
   '/land-rents': typeof LandRentsRoute
   '/minas': typeof MinasRoute
   '/moedas': typeof MoedasRoute
   '/perfil': typeof PerfilRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/ranking': typeof RankingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sobre': typeof SobreRoute
   '/api/public/account-delete': typeof ApiPublicAccountDeleteRoute
   '/api/public/chat-relay': typeof ApiPublicChatRelayRoute
 }
@@ -144,12 +168,15 @@ export interface FileRoutesById {
   '/configuracoes': typeof ConfiguracoesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/fortune': typeof FortuneRoute
+  '/guia': typeof GuiaRoute
   '/land-rents': typeof LandRentsRoute
   '/minas': typeof MinasRoute
   '/moedas': typeof MoedasRoute
   '/perfil': typeof PerfilRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/ranking': typeof RankingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sobre': typeof SobreRoute
   '/api/public/account-delete': typeof ApiPublicAccountDeleteRoute
   '/api/public/chat-relay': typeof ApiPublicChatRelayRoute
 }
@@ -163,12 +190,15 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/estatisticas'
     | '/fortune'
+    | '/guia'
     | '/land-rents'
     | '/minas'
     | '/moedas'
     | '/perfil'
+    | '/privacidade'
     | '/ranking'
     | '/reset-password'
+    | '/sobre'
     | '/api/public/account-delete'
     | '/api/public/chat-relay'
   fileRoutesByTo: FileRoutesByTo
@@ -180,12 +210,15 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/estatisticas'
     | '/fortune'
+    | '/guia'
     | '/land-rents'
     | '/minas'
     | '/moedas'
     | '/perfil'
+    | '/privacidade'
     | '/ranking'
     | '/reset-password'
+    | '/sobre'
     | '/api/public/account-delete'
     | '/api/public/chat-relay'
   id:
@@ -197,12 +230,15 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/estatisticas'
     | '/fortune'
+    | '/guia'
     | '/land-rents'
     | '/minas'
     | '/moedas'
     | '/perfil'
+    | '/privacidade'
     | '/ranking'
     | '/reset-password'
+    | '/sobre'
     | '/api/public/account-delete'
     | '/api/public/chat-relay'
   fileRoutesById: FileRoutesById
@@ -215,12 +251,15 @@ export interface RootRouteChildren {
   ConfiguracoesRoute: typeof ConfiguracoesRoute
   EstatisticasRoute: typeof EstatisticasRoute
   FortuneRoute: typeof FortuneRoute
+  GuiaRoute: typeof GuiaRoute
   LandRentsRoute: typeof LandRentsRoute
   MinasRoute: typeof MinasRoute
   MoedasRoute: typeof MoedasRoute
   PerfilRoute: typeof PerfilRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   RankingRoute: typeof RankingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SobreRoute: typeof SobreRoute
   ApiPublicAccountDeleteRoute: typeof ApiPublicAccountDeleteRoute
   ApiPublicChatRelayRoute: typeof ApiPublicChatRelayRoute
 }
@@ -276,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FortuneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guia': {
+      id: '/guia'
+      path: '/guia'
+      fullPath: '/guia'
+      preLoaderRoute: typeof GuiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/land-rents': {
       id: '/land-rents'
       path: '/land-rents'
@@ -304,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ranking': {
       id: '/ranking'
       path: '/ranking'
@@ -316,6 +369,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/account-delete': {
@@ -343,12 +403,15 @@ const rootRouteChildren: RootRouteChildren = {
   ConfiguracoesRoute: ConfiguracoesRoute,
   EstatisticasRoute: EstatisticasRoute,
   FortuneRoute: FortuneRoute,
+  GuiaRoute: GuiaRoute,
   LandRentsRoute: LandRentsRoute,
   MinasRoute: MinasRoute,
   MoedasRoute: MoedasRoute,
   PerfilRoute: PerfilRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   RankingRoute: RankingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SobreRoute: SobreRoute,
   ApiPublicAccountDeleteRoute: ApiPublicAccountDeleteRoute,
   ApiPublicChatRelayRoute: ApiPublicChatRelayRoute,
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 export const ADSENSE_CLIENT = "ca-pub-4001661802618301";
 // Ad unit IDs from AdSense → Ads → By ad unit. Empty = the unit stays hidden.
-export const AD_SLOTS = { top: "", bottom: "" } as const;
+export const AD_SLOTS = { top: "9742741491", bottom: "3121492827" } as const;
 
 declare global {
   interface Window { adsbygoogle?: unknown[] }
